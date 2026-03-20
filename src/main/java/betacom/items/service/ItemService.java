@@ -3,6 +3,7 @@ package betacom.items.service;
 import betacom.items.dto.ItemResponseDto;
 import betacom.items.model.Item;
 import betacom.items.repository.ItemRepository;
+import betacom.items.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.OptimisticLockException;
 import lombok.RequiredArgsConstructor;
@@ -15,13 +16,16 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class ItemService {
-
     private final ItemRepository itemRepository;
+    private final ItemAuthorizationService itemAuthorizationService;
 
     @Transactional
     public ItemResponseDto updateItem(UUID itemId, String title, String content, Integer version) {
         Item item = itemRepository.findById(itemId)
             .orElseThrow(() -> new EntityNotFoundException("Item not found"));
+
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+        itemAuthorizationService.checkCanEdit(item, currentUserId);
 
         if (!item.getVersion().equals(version)) {
             throw new OptimisticLockException("Version conflict: current version is " + item.getVersion());
@@ -37,17 +41,9 @@ public class ItemService {
 
         item.setUpdatedAt(Instant.now());
 
-        Item savedItem = itemRepository.save(item);
+        itemRepository.save(item);
 
-        return ItemResponseDto.builder()
-            .id(savedItem.getId())
-            .title(savedItem.getTitle())
-            .content(savedItem.getContent())
-            .version(savedItem.getVersion())
-            .deleted(savedItem.getDeleted())
-            .createdAt(savedItem.getCreatedAt())
-            .updatedAt(savedItem.getUpdatedAt())
-            .build();
+        return mapToResponse(item);
     }
 
     @Transactional
@@ -55,8 +51,37 @@ public class ItemService {
         Item item = itemRepository.findByIdAndDeletedFalse(id)
             .orElseThrow(() -> new EntityNotFoundException("Item not found"));
 
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+
+        itemAuthorizationService.checkIsOwner(item, currentUserId);
+
         item.setDeleted(true);
         item.setUpdatedAt(Instant.now());
         itemRepository.save(item);
+    }
+
+    @Transactional
+    public ItemResponseDto getItem(UUID itemId) {
+
+        Item item = itemRepository.findById(itemId)
+            .orElseThrow(() -> new EntityNotFoundException("Item not found"));
+
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+
+        itemAuthorizationService.checkCanView(item, currentUserId);
+
+        return mapToResponse(item);
+    }
+
+    private ItemResponseDto mapToResponse(Item item) {
+        return ItemResponseDto.builder()
+            .id(item.getId())
+            .title(item.getTitle())
+            .content(item.getContent())
+            .version(item.getVersion())
+            .deleted(item.getDeleted())
+            .createdAt(item.getCreatedAt())
+            .updatedAt(item.getUpdatedAt())
+            .build();
     }
 }

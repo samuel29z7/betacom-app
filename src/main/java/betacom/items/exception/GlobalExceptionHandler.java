@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.nio.file.AccessDeniedException;
 import java.time.Instant;
 
 @RestControllerAdvice
@@ -38,6 +39,16 @@ public class GlobalExceptionHandler {
     public ErrorResponseDto handleGeneric(Exception ex) {
         return ErrorResponseDto.builder()
             .error("INTERNAL_SERVER_ERROR")
+            .message(ex.getMessage())
+            .timestamp(Instant.now())
+            .build();
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErrorResponseDto handleAccessDenied(AccessDeniedException ex) {
+        return ErrorResponseDto.builder()
+            .error("FORBIDDEN")
             .message(ex.getMessage())
             .timestamp(Instant.now())
             .build();

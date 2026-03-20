@@ -6,6 +6,7 @@ import betacom.items.service.ItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ItemController {
     private final ItemService itemService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ItemResponseDto> getItem(@PathVariable UUID id) {
+        return ResponseEntity.ok(itemService.getItem(id));
+    }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ItemResponseDto> updateItem(@PathVariable UUID id, @RequestBody UpdateItemRequestDto request) {
