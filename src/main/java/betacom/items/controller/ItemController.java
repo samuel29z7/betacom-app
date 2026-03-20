@@ -31,4 +31,11 @@ public class ItemController {
 
         return ResponseEntity.ok(itemResponseDto);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteItem(@PathVariable UUID id) {
+        itemService.softDeletedItem(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

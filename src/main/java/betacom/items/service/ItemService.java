@@ -49,4 +49,14 @@ public class ItemService {
             .updatedAt(savedItem.getUpdatedAt())
             .build();
     }
+
+    @Transactional
+    public void softDeletedItem(UUID id) {
+        Item item = itemRepository.findByIdAndDeletedFalse(id)
+            .orElseThrow(() -> new EntityNotFoundException("Item not found"));
+
+        item.setDeleted(true);
+        item.setUpdatedAt(Instant.now());
+        itemRepository.save(item);
+    }
 }
