@@ -30,6 +30,10 @@ public class ItemService {
         Item item = itemRepository.findById(itemId)
             .orElseThrow(() -> new EntityNotFoundException("Item not found"));
 
+        if (item.getDeleted()) {
+            throw new EntityNotFoundException("Item not found");
+        }
+
         UUID currentUserId = SecurityUtils.getCurrentUserId();
         itemAuthorizationService.checkCanEdit(item, currentUserId);
 
@@ -49,7 +53,13 @@ public class ItemService {
 
         itemRepository.save(item);
 
-        return mapToResponse(item);
+        return ItemResponseDto.builder()
+            .id(item.getId())
+            .title(item.getTitle())
+            .content(item.getContent())
+            .version(item.getVersion())
+            .updatedAt(item.getUpdatedAt())
+            .build();
     }
 
     @Transactional
@@ -76,10 +86,6 @@ public class ItemService {
 
         itemAuthorizationService.checkCanView(item, currentUserId);
 
-        return mapToResponse(item);
-    }
-
-    private ItemResponseDto mapToResponse(Item item) {
         return ItemResponseDto.builder()
             .id(item.getId())
             .title(item.getTitle())
