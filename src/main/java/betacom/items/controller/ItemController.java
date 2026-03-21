@@ -1,14 +1,18 @@
 package betacom.items.controller;
 
+import betacom.items.dto.CreateItemRequestDto;
 import betacom.items.dto.ItemResponseDto;
 import betacom.items.dto.UpdateItemRequestDto;
 import betacom.items.service.ItemService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,6 +40,12 @@ public class ItemController {
         );
 
         return ResponseEntity.ok(itemResponseDto);
+    }
+
+    @PostMapping
+    public ResponseEntity<ItemResponseDto> createItem(@RequestBody @Valid CreateItemRequestDto request) {
+        ItemResponseDto response = itemService.createItem(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @DeleteMapping("/{id}")

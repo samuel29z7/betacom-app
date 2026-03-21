@@ -1,7 +1,9 @@
 package betacom.items.service;
 
+import betacom.items.dto.CreateItemRequestDto;
 import betacom.items.dto.ItemResponseDto;
 import betacom.items.model.Item;
+import betacom.items.model.User;
 import betacom.items.repository.ItemRepository;
 import betacom.items.security.SecurityUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -82,6 +84,32 @@ public class ItemService {
             .deleted(item.getDeleted())
             .createdAt(item.getCreatedAt())
             .updatedAt(item.getUpdatedAt())
+            .build();
+    }
+
+    @Transactional
+    public ItemResponseDto createItem(CreateItemRequestDto request) {
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+
+        Item item = Item.builder()
+            .title(request.title())
+            .content(request.content())
+            .owner(User.builder().id(currentUserId).build())
+            .deleted(false)
+            .createdAt(Instant.now())
+            .updatedAt(Instant.now())
+            .version(0)
+            .build();
+
+        Item savedItem = itemRepository.save(item);
+
+        return ItemResponseDto.builder()
+            .id(savedItem.getId())
+            .title(savedItem.getTitle())
+            .content(savedItem.getContent())
+            .version(savedItem.getVersion())
+            .createdAt(savedItem.getCreatedAt())
+            .updatedAt(savedItem.getUpdatedAt())
             .build();
     }
 }
