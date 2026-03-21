@@ -7,4 +7,5 @@ public record UpdateItemRequestDto(
     String title,
     String content,
     Integer version
-) {}
+) {
+}

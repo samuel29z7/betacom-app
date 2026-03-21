@@ -11,4 +11,5 @@ public record ItemRevisionDto(
     Instant timestamp,
     String title,
     String content
-) {}
+) {
+}

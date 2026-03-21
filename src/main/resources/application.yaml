@@ -18,3 +18,7 @@ spring:
     rate:
       limit: 5
       durationSeconds: 60
+
+  jwt:
+    secret: "f8d7e6c5b4a392817fedcba1234567890abcdef1234567890abcdef12345678"
+    expirationSeconds: 3600

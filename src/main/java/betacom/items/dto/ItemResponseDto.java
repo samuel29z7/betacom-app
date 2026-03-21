@@ -14,4 +14,5 @@ public record ItemResponseDto(
     Boolean deleted,
     Instant createdAt,
     Instant updatedAt
-) {}
+) {
+}

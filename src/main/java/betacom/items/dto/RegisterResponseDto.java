@@ -10,4 +10,5 @@ public record RegisterResponseDto(
     UUID id,
     String login,
     Instant createdAt
-) {}
+) {
+}

@@ -4,6 +4,8 @@ import betacom.items.dto.ErrorResponseDto;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.OptimisticLockException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -67,6 +69,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalStateException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponseDto handleConflict(IllegalStateException ex) {
+        return ErrorResponseDto.builder()
+            .error("CONFLICT")
+            .message(ex.getMessage())
+            .timestamp(Instant.now())
+            .build();
+    }
+
+    @ExceptionHandler({UsernameNotFoundException.class, BadCredentialsException.class})
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponseDto handleAuthExceptions(RuntimeException ex) {
         return ErrorResponseDto.builder()
             .error("CONFLICT")
             .message(ex.getMessage())
