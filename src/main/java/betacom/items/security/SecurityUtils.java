@@ -10,4 +10,17 @@ public class SecurityUtils {
             SecurityContextHolder.getContext().getAuthentication().getName()
         );
     }
+
+    public static String getCurrentLogin() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getPrincipal() == null) {
+            return "anonymous";
+        }
+
+        if (auth.getPrincipal() instanceof String) {
+            return (String) auth.getPrincipal();
+        }
+
+        return "unknown";
+    }
 }

@@ -1,6 +1,7 @@
 package betacom.items.controller;
 
 import betacom.items.dto.ItemRevisionDto;
+import betacom.items.model.CustomRevisionEntity;
 import betacom.items.model.Item;
 import betacom.items.service.ItemHistoryService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,13 +29,13 @@ public class ItemHistoryController {
 
         List<ItemRevisionDto> itemRevisions = revisions.stream().map(r -> {
             Item item = (Item) r[0];
-            DefaultRevisionEntity revEntity = (DefaultRevisionEntity) r[1];
+            CustomRevisionEntity revEntity = (CustomRevisionEntity) r[1];
             RevisionMetadata.RevisionType revType = (RevisionMetadata.RevisionType) r[2];
 
             return ItemRevisionDto.builder()
                 .revision(revEntity.getId())
                 .revisionType(revType.name())
-                .timestamp(revEntity.getRevisionDate().toInstant())
+                .timestamp(Instant.ofEpochMilli(revEntity.getRevisionDate()))
                 .title(item.getTitle())
                 .content(item.getContent())
                 .build();
