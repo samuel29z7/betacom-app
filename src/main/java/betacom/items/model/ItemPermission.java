@@ -12,6 +12,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 import java.util.UUID;
 
@@ -19,6 +21,8 @@ import java.util.UUID;
 @Table(name = "item_permissions")
 @NoArgsConstructor
 @Getter
+@Setter
+@SuperBuilder
 public class ItemPermission {
 
     @Id
