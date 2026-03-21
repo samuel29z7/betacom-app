@@ -1,6 +1,7 @@
 package betacom.items.controller;
 
 import betacom.items.dto.CreateItemRequestDto;
+import betacom.items.dto.ItemListResponseDto;
 import betacom.items.dto.ItemResponseDto;
 import betacom.items.dto.UpdateItemRequestDto;
 import betacom.items.service.ItemService;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -28,6 +30,11 @@ public class ItemController {
     @GetMapping("/{id}")
     public ResponseEntity<ItemResponseDto> getItem(@PathVariable UUID id) {
         return ResponseEntity.ok(itemService.getItem(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ItemListResponseDto>> getItems() {
+        return ResponseEntity.ok(itemService.getItems());
     }
 
     @PatchMapping("/{id}")
