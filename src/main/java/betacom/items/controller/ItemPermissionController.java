@@ -8,6 +8,7 @@ import betacom.items.service.ItemPermissionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,5 +31,11 @@ public class ItemPermissionController {
         HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
 
         return ResponseEntity.status(status).body(result.shareItemResponseDto());
+    }
+
+    @DeleteMapping("/{id}/share/{userId}")
+    public ResponseEntity<Void> revokeAccess(@PathVariable UUID id, @PathVariable UUID userId) {
+        itemPermissionService.revokeAccess(id, userId);
+        return ResponseEntity.noContent().build(); // 204 No Content
     }
 }

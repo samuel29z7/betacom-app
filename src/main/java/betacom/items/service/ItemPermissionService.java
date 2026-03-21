@@ -70,4 +70,22 @@ public class ItemPermissionService {
             .created(created.get())
             .build();
     }
+
+    @Transactional
+    public void revokeAccess(UUID itemId, UUID targetUserId) {
+        Item item = itemRepository.findByIdAndDeletedFalse(itemId)
+            .orElseThrow(() -> new EntityNotFoundException("Item not found"));
+
+        UUID currentUserId = SecurityUtils.getCurrentUserId();
+
+        if (!item.getOwner().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("Only owner can revoke access");
+        }
+
+        ItemPermission permission = itemPermissionRepository
+            .findByItemIdAndUserId(itemId, targetUserId)
+            .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
+
+        itemPermissionRepository.delete(permission);
+    }
 }
