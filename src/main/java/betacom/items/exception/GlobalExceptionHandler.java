@@ -53,4 +53,24 @@ public class GlobalExceptionHandler {
             .timestamp(Instant.now())
             .build();
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponseDto handleBadRequest(IllegalArgumentException ex) {
+        return ErrorResponseDto.builder()
+            .error("BAD_REQUEST")
+            .message(ex.getMessage())
+            .timestamp(Instant.now())
+            .build();
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponseDto handleConflict(IllegalStateException ex) {
+        return ErrorResponseDto.builder()
+            .error("CONFLICT")
+            .message(ex.getMessage())
+            .timestamp(Instant.now())
+            .build();
+    }
 }
